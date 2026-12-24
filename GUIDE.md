@@ -296,9 +296,10 @@ region an update writes.
 
 One-time host setup. Local cabs carry no LVFS signature, fwupd runs this
 machine on two batteries whose combined level trips its power check, and
-with your own Secure Boot keys there is no shim. Three config lines and one
-signature deal with all of it. Capsule authenticity does not depend on any
-of this: the firmware verifies the PKCS#7 chain against the root in
+with your own Secure Boot keys there is no shim. Three config lines deal
+with all of it, systemd-boot 263 or newer applies the capsule instead of
+fwupd's own EFI binary. Capsule authenticity does not depend on any of
+this: the firmware verifies the PKCS#7 chain against the root in
 `keys/capsule/` and refuses anything else.
 
 ```bash
@@ -310,7 +311,6 @@ IgnorePower=true
 [uefi_capsule]
 DisableShimForSecureBoot=true
 EOF
-sudo sbctl sign -o /usr/lib/fwupd/efi/fwupdx64.efi.signed /usr/lib/fwupd/efi/fwupdx64.efi
 sudo systemctl restart fwupd
 ```
 
@@ -349,10 +349,9 @@ restart works every time. The alternative is pinning the automount
 mounted permanently; an unmounted ESP is the safer resting state, so this
 setup keeps the restart instead.
 
-What happens: fwupd stages the capsule and sets `BootNext` to its EFI
-binary; the reboot runs it once, it hands the capsule to `UpdateCapsule()`
-and warm-resets; coreboot finds the capsule and the payload's FmpDxe
-verifies the signature, writes the inactive slot and arms a one-shot trial
+What happens: fwupd stages the capsule in `/efi/EFI/systemd/fw/`; on the
+reboot systemd-boot hands it to `UpdateCapsule()` and warm-resets;
+coreboot finds the capsule and the payload's FmpDxe verifies the signature, writes the inactive slot and arms a one-shot trial
 boot; the firmware resets again and the trial boot comes up on the new
 firmware. `vboot-boot-ok.service` reports it good. If it never gets that
 far, the next boot falls back to the old slot on its own.
