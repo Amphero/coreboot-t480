@@ -212,7 +212,7 @@ Controller" form) without rebuilding. Four profiles:
 
 | # | Profile | Idea | _AC0.._AC3 ON thresholds |
 |---|---------|------|--------------------------|
-| 0 | Quiet | quieter, runs hotter | 88 / 80 / 72 / 64 C |
+| 0 | Quiet | quieter, runs hotter | 88 / 84 / 79 / 74 C |
 | 1 | Balanced (default) | the curve from 0012 | 80 / 72 / 64 / 54 C |
 | 2 | Performance | louder, runs cooler | 78 / 68 / 58 / 48 C |
 | 3 | EC only | firmware keeps its hands off the fan | 96 / 95 / 94 / 93 C |
@@ -242,22 +242,12 @@ Three details that must survive future edits:
    and the critical trip (`\TCRT`, 110). Setting the trips above `_CRT`
    or removing them would delete that last net. Don't.
 
-## base/0030-t480-lenovo-bios-version-for-thinkpad_acpi.patch
-
-**File:** `src/mainboard/lenovo/sklkbl_thinkpad/ramstage.c`
-
-Makes `thinkpad_acpi` load without `force_load=1`. The driver's probe
-(`tpacpi_parse_fw_id`) requires the SMBIOS **BIOS version** to parse as a
-Lenovo firmware ID (`xxxyTkkW`, e.g. `N24ET65W`) and gives up before even
-reading the product version: coreboot's build id (`5cbf8afc-dirty`)
-fails that at the first lowercase letter. The board now reports
-`N24ET99W (1.99 )` for the T480: the stock scheme with a release above
-every real one, so no tool ever flags the firmware as outdated. coreboot
-stays identifiable through the SMBIOS BIOS *vendor* string.
-
-Note: `CONFIG_MAINBOARD_VERSION="ThinkPad T480"` in `config/defconfig` is
-the second half of this fix (the driver checks the product version right
-after the firmware ID). Keep both.
+Quiet starts later than the others on purpose. Measured on this machine: the
+EC's own curve starts the fan at 62 C with 2199 rpm, while the slowest level
+the firmware can set is 2694 rpm and the one Quiet used to pick at 64 C is
+2877 rpm. Taking over two degrees after the EC made the machine louder, not
+quieter. With the first step at 74 C the EC keeps the mild band, where it is
+both quieter and the safety net anyway.
 
 ## base/0031-h8-no-master-wireless-switch.patch
 
@@ -279,32 +269,6 @@ register a `SW_RFKILL_ALL` master switch, and the kernel's
 `rfkill-input` handler answers "switch is on" by unblocking **every**
 radio at each boot (`net/rfkill/input.c`, handler connect), which
 also defeated patch 0033. The board has no slider, so it reports none.
-
-## base/0032-h8-extended-hotkeys.patch
-
-**Files:** `src/ec/lenovo/h8/Kconfig`, `.../h8/acpi/thinkpad.asl`,
-`.../h8/acpi/ec.asl`, `src/mainboard/lenovo/sklkbl_thinkpad/Kconfig`
-
-Makes the Fn+F9..F12 functions emit the key events matching what is
-printed on the T480 keycaps. The EC delivers these keys fine, but the
-legacy hotkey numbers the shared H8 code assigned (X220-era positions)
-land on keymap slots the kernel maps to `KEY_UNKNOWN` ("unhandled HKEY
-event 0x100d/e/f" in dmesg) or the useless generic `KEY_FN_F10`.
-2017+ ThinkPads use Lenovo's *adaptive/extended* hotkey codes
-(0x11xx/0x13xx), which the kernel maps unconditionally (verified in
-the 7.1 source, `hotkey_notify_hotkey` and the keymap table):
-
-| Key | Keycap symbol | Old event | New event | Kernel key |
-|-----|---------------|-----------|-----------|------------|
-| Fn+F9 | settings gear | 0x100a | 0x110e | KEY_CONFIG |
-| Fn+F10 | bluetooth | 0x100e | 0x1314 | KEY_BLUETOOTH |
-| Fn+F11 | keyboard | 0x100f | 0x1315 | KEY_KEYBOARD |
-| Fn+F12 | star / favorites | 0x100d | 0x1311 | KEY_BOOKMARKS |
-
-A new `REK` method reports these codes through the existing `MHKP`
-queue; everything sits behind the opt-in `H8_EXTENDED_HOTKEYS`,
-selected for the T480 only; older H8 boards keep their correct
-legacy codes.
 
 ## base/0033-h8-remember-bluetooth-state.patch
 
@@ -494,26 +458,6 @@ Maintenance note: the symbol has to appear in **both** variable lists in
 `payloads/external/Makefile.mk`: `EDK2_CAPSULE_ARGS` and the
 `UEFIPAYLOAD.fd` recipe. Miss one and the payload is quietly built the
 upstream way; nothing warns.
-
-## base/0046-init-crtm-before-vboot-extends-the-pcrs.patch
-
-**Files:** `src/security/tpm/tspi/crtm.c`, `src/security/tpm/tspi/crtm.h`,
-`src/security/vboot/vboot_logic.c`
-
-Splits the lazy CRTM initialization out of `tspi_cbfs_measurement()`
-into `tspi_ensure_crtm()` and calls it from `extend_pcrs()`, before
-vboot logs anything.
-
-Initializing the CRTM clears the pre-RAM log. Upstream triggers it from
-the first CBFS measurement, and with vboot starting in the bootblock
-that happens *after* `extend_pcrs()`, so the boot mode, the GBB HWID
-and the firmware version went into the log and were wiped a moment
-later. The PCRs kept the digests either way; only the log lost the
-entries, and a log that does not reconstruct the PCRs tells the OS
-nothing.
-
-Guarded with `CONFIG(TPM_MEASURED_BOOT)` because `extend_pcrs()` also
-runs without it.
 
 ## base/0047-tpm2-acpi-without-log-area.patch
 
