@@ -110,9 +110,19 @@ if [ -n "${LIBREBOOT_TARBALL:-}" ]; then
 fi
 
 # --- build the deps image (network) -----------------------------------------
-if [ "$REBUILD_DEPS" = "1" ] || ! podman image exists "$DEPS_IMAGE"; then
+# The label holds the hash of the recipe the image was built from, so an edit
+# to Dockerfile.deps rebuilds instead of leaving a stale image in place.
+DEPS_HASH="$(sha256sum "$BUILD/Dockerfile.deps" | cut -d' ' -f1)"
+DEPS_HAVE="$(podman image inspect "$DEPS_IMAGE" \
+  --format '{{index .Labels "t480.depshash"}}' 2>/dev/null || true)"
+
+if [ "$REBUILD_DEPS" = "1" ] || ! podman image exists "$DEPS_IMAGE" \
+   || [ "$DEPS_HAVE" != "$DEPS_HASH" ]; then
+  [ -n "$DEPS_HAVE" ] && [ "$DEPS_HAVE" != "$DEPS_HASH" ] \
+    && echo "fetch.sh: Dockerfile.deps changed, rebuilding '$DEPS_IMAGE' ..."
   echo "fetch.sh: building build-environment image '$DEPS_IMAGE' (once, with network) ..."
-  podman build -t "$DEPS_IMAGE" -f "$BUILD/Dockerfile.deps" "$BUILD" \
+  podman build -t "$DEPS_IMAGE" -f "$BUILD/Dockerfile.deps" \
+    --label "t480.depshash=$DEPS_HASH" "$BUILD" \
     || die "deps image build failed"
 else
   echo "fetch.sh: '$DEPS_IMAGE' exists (--rebuild-deps to rebuild)."
