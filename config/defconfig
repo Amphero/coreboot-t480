@@ -8,6 +8,10 @@ CONFIG_HAVE_ME_BIN=y
 CONFIG_HAVE_GBE_BIN=y
 CONFIG_PAYLOAD_EDK2=y
 CONFIG_EDK2_BOOTSPLASH_FILE="/opt/coreboot/splash.bmp"
+# n, although 26.12 defaults it to y for the MrChromebox payload: with it the
+# logo goes to CBFS as efi/logo.bmp, and the pinned payload has no code that
+# reads it - the boot then shows the built-in TianoCore logo.
+CONFIG_EDK2_CBFS_ASSETS=n
 CONFIG_EDK2_FOLLOW_BGRT_SPEC=y
 CONFIG_MAINBOARD_SMBIOS_PRODUCT_NAME="ThinkPad T480"
 # thinkpad_acpi probes DMI product_version for the word "ThinkPad"; the
