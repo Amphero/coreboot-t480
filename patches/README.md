@@ -529,6 +529,25 @@ Conf/CapsuleFmpPkcs7Pcd.inc is not found in packages path
 An order-only prerequisite on `clean` is enough. Upstream bug, worth
 sending back.
 
+## base/0049-ifdtool-skip-regions-outside-the-image.patch
+
+**File:** `util/ifdtool/ifdtool.c`
+
+Skips a region the image does not hold instead of failing the extraction.
+
+libreboot's T480 descriptor names an IE region at `0x7fff000` on a 16 MB
+chip. Up to 26.09 `write_regions()` had no bounds check and happily read
+past the end for it; the file landed in the `rm -f flashregion_*.bin` and
+nobody noticed. 26.12 added the check and exits, which takes the
+descriptor, ME and GbE regions down with it:
+
+```
+Region IE is outside the image
+```
+
+The check is right, the reaction is not: the regions that are present are
+still worth extracting. Upstream material, like 0048.
+
 ## base/0060-t480-acoustic-noise-mitigation.patch
 
 **Files:** `src/mainboard/lenovo/sklkbl_thinkpad/devicetree.cb`

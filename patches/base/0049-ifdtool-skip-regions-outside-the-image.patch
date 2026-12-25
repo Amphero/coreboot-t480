@@ -1,0 +1,24 @@
+diff --git a/util/ifdtool/ifdtool.c b/util/ifdtool/ifdtool.c
+index b5f3b86d..828a457a 100644
+--- a/util/ifdtool/ifdtool.c
++++ b/util/ifdtool/ifdtool.c
+@@ -1321,9 +1321,17 @@ static void write_regions(char *image, int size)
+ 		if (region.size > 0) {
+ 			int region_fd;
+ 			if (!in_image(region.base, region.size, size)) {
+-				fprintf(stderr, "Region %s is outside the image\n",
++				/*
++				 * A descriptor can name a region the image
++				 * does not hold: libreboot's T480 image
++				 * carries an IE region at 0x7fff000 on a
++				 * 16 MB chip. Extracting the regions that
++				 * are there is still useful, so say so and
++				 * move on rather than failing the run.
++				 */
++				fprintf(stderr, "Region %s is outside the image, skipped\n",
+ 					region_name(i));
+-				exit(EXIT_FAILURE);
++				continue;
+ 			}
+ 			region_fd = open(region_names[i].filename,
+ 					 O_WRONLY | O_CREAT | O_TRUNC | O_BINARY,
