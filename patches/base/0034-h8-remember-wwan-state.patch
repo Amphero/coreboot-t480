@@ -1,8 +1,8 @@
 diff --git a/src/ec/lenovo/h8/Kconfig b/src/ec/lenovo/h8/Kconfig
-index b6ca296b..e11cdf38 100644
+index 198d702c..2ba7094e 100644
 --- a/src/ec/lenovo/h8/Kconfig
 +++ b/src/ec/lenovo/h8/Kconfig
-@@ -125,6 +125,15 @@ config H8_BLUETOOTH_KEEP_STATE
+@@ -117,6 +117,15 @@ config H8_BLUETOOTH_KEEP_STATE
  	  being forced to the option value, so a radio the OS switched off
  	  through HKEY.SBDC stays off across a reboot.
  
@@ -19,7 +19,7 @@ index b6ca296b..e11cdf38 100644
  	bool
  	default n
 diff --git a/src/ec/lenovo/h8/cfr.c b/src/ec/lenovo/h8/cfr.c
-index b70bd3d8..eec19179 100644
+index d8cb90ba..216cef0d 100644
 --- a/src/ec/lenovo/h8/cfr.c
 +++ b/src/ec/lenovo/h8/cfr.c
 @@ -177,15 +177,36 @@ static const struct sm_object wlan = SM_DECLARE_BOOL({
@@ -117,14 +117,14 @@ index 88f08aab..714e4cf5 100644
 +		H8_WWAN_LAST_STATE;
 +}
 diff --git a/src/mainboard/lenovo/sklkbl_thinkpad/Kconfig b/src/mainboard/lenovo/sklkbl_thinkpad/Kconfig
-index 93a331c6..8d539cb9 100644
+index 21a36a87..f7bd1453 100644
 --- a/src/mainboard/lenovo/sklkbl_thinkpad/Kconfig
 +++ b/src/mainboard/lenovo/sklkbl_thinkpad/Kconfig
-@@ -38,6 +38,7 @@ config BOARD_LENOVO_T480
- 	select H8_EXTENDED_HOTKEYS
+@@ -36,6 +36,7 @@ config BOARD_LENOVO_T480
+ 	select DRIVERS_INTEL_DTBT
+ 	select H8_BLUETOOTH_KEEP_STATE
  	select H8_FAN_STEPPED
- 	select H8_NO_MASTER_WIRELESS_SWITCH
 +	select H8_WWAN_KEEP_STATE
+ 	select H8_NO_MASTER_WIRELESS_SWITCH
  	select SOC_INTEL_KABYLAKE
  	select MEC1653_HAS_DEBUG_UNLOCK
- 	select VARIANT_HAS_DGPU

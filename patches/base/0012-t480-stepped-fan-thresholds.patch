@@ -1,5 +1,5 @@
 diff --git a/src/mainboard/lenovo/sklkbl_thinkpad/Kconfig b/src/mainboard/lenovo/sklkbl_thinkpad/Kconfig
-index 1445241..b1e0a77 100644
+index 6895c645..5b5c7545 100644
 --- a/src/mainboard/lenovo/sklkbl_thinkpad/Kconfig
 +++ b/src/mainboard/lenovo/sklkbl_thinkpad/Kconfig
 @@ -34,6 +34,7 @@ config BOARD_LENOVO_T480
@@ -11,11 +11,11 @@ index 1445241..b1e0a77 100644
  	select MEC1653_HAS_DEBUG_UNLOCK
  	select VARIANT_HAS_DGPU
 diff --git a/src/mainboard/lenovo/sklkbl_thinkpad/acpi/ec.asl b/src/mainboard/lenovo/sklkbl_thinkpad/acpi/ec.asl
-index 3a949a2..291b77a 100644
+index 22be737e..bf8a5536 100644
 --- a/src/mainboard/lenovo/sklkbl_thinkpad/acpi/ec.asl
 +++ b/src/mainboard/lenovo/sklkbl_thinkpad/acpi/ec.asl
-@@ -4,9 +4,19 @@
- #define BRIGHTNESS_DOWN \_SB.PCI0.GFX0.DECB
+@@ -5,7 +5,13 @@
+ #define EC_LENOVO_H8_EXTENDED_FN_LAYOUT 1
  #define THINKPAD_EC_GPE 22
  
 -Name(\TCRT, 100)
@@ -29,15 +29,9 @@ index 3a949a2..291b77a 100644
  Name(\TPSV, 90)
  Name(\FLVL, 0)
  
-+#if CONFIG(H8_FAN_STEPPED)
-+#include <variant/thermal.h>
-+#endif
-+
- #include <ec/lenovo/h8/acpi/ec.asl>
- #include <ec/lenovo/h8/acpi/thinkpad_bat_thresholds_b0.asl>
 diff --git a/src/mainboard/lenovo/sklkbl_thinkpad/variants/t480/include/variant/thermal.h b/src/mainboard/lenovo/sklkbl_thinkpad/variants/t480/include/variant/thermal.h
 new file mode 100644
-index 0000000..10c9f2f
+index 00000000..e0c081cf
 --- /dev/null
 +++ b/src/mainboard/lenovo/sklkbl_thinkpad/variants/t480/include/variant/thermal.h
 @@ -0,0 +1,36 @@

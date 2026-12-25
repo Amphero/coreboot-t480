@@ -1,10 +1,10 @@
 diff --git a/src/ec/lenovo/h8/Kconfig b/src/ec/lenovo/h8/Kconfig
-index 33c2c779..b6ca296b 100644
+index ebb41d96..198d702c 100644
 --- a/src/ec/lenovo/h8/Kconfig
 +++ b/src/ec/lenovo/h8/Kconfig
-@@ -116,6 +116,15 @@ config H8_EXTENDED_HOTKEYS
- 	  Lenovo hotkey codes (0x11xx/0x13xx) the kernel expects, instead
- 	  of legacy codes that map to KEY_UNKNOWN or generic KEY_FN_*.
+@@ -108,6 +108,15 @@ config H8_NO_MASTER_WIRELESS_SWITCH
+ 	  kernel's rfkill-input handler answers with an unblock of every
+ 	  radio on each boot. No method, no switch, no side effects.
  
 +config H8_BLUETOOTH_KEEP_STATE
 +	bool
@@ -42,7 +42,7 @@ index 2f9d8995..8335cff3 100644
 +		H8_BLUETOOTH_LAST_STATE;
 +}
 diff --git a/src/ec/lenovo/h8/cfr.c b/src/ec/lenovo/h8/cfr.c
-index a4d564ed..b70bd3d8 100644
+index 21cc117e..d8cb90ba 100644
 --- a/src/ec/lenovo/h8/cfr.c
 +++ b/src/ec/lenovo/h8/cfr.c
 @@ -26,15 +26,36 @@ static const struct sm_object fw_version = SM_DECLARE_VARCHAR({
@@ -119,7 +119,7 @@ index 0ef285cb..7141b87e 100644
  
  void h8_wwan_enable(int on);
 diff --git a/src/mainboard/lenovo/sklkbl_thinkpad/Kconfig b/src/mainboard/lenovo/sklkbl_thinkpad/Kconfig
-index 97a145d0..93a331c6 100644
+index bf7555f7..21a36a87 100644
 --- a/src/mainboard/lenovo/sklkbl_thinkpad/Kconfig
 +++ b/src/mainboard/lenovo/sklkbl_thinkpad/Kconfig
 @@ -34,6 +34,7 @@ config BOARD_LENOVO_T480
@@ -127,6 +127,6 @@ index 97a145d0..93a331c6 100644
  	select CSE_DEFAULT_CFR_OPTION_STATE_DISABLED
  	select DRIVERS_INTEL_DTBT
 +	select H8_BLUETOOTH_KEEP_STATE
- 	select H8_EXTENDED_HOTKEYS
  	select H8_FAN_STEPPED
  	select H8_NO_MASTER_WIRELESS_SWITCH
+ 	select SOC_INTEL_KABYLAKE

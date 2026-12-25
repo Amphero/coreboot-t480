@@ -1,5 +1,5 @@
 diff --git a/src/ec/lenovo/h8/Kconfig b/src/ec/lenovo/h8/Kconfig
-index de954851..7b5fe97d 100644
+index 2ba7094e..50955a30 100644
 --- a/src/ec/lenovo/h8/Kconfig
 +++ b/src/ec/lenovo/h8/Kconfig
 @@ -126,6 +126,16 @@ config H8_WWAN_KEEP_STATE
@@ -20,10 +20,10 @@ index de954851..7b5fe97d 100644
  	bool
  	default n
 diff --git a/src/ec/lenovo/h8/acpi/ec.asl b/src/ec/lenovo/h8/acpi/ec.asl
-index 164feb05..be16fc2f 100644
+index 50c9e0d1..e6eb1c53 100644
 --- a/src/ec/lenovo/h8/acpi/ec.asl
 +++ b/src/ec/lenovo/h8/acpi/ec.asl
-@@ -446,3 +446,26 @@ Device(PMH7)
+@@ -456,3 +456,26 @@ Device(PMH7)
  	})
  }
  #endif
@@ -51,7 +51,7 @@ index 164feb05..be16fc2f 100644
 +}
 +#endif
 diff --git a/src/mainboard/lenovo/sklkbl_thinkpad/Kconfig b/src/mainboard/lenovo/sklkbl_thinkpad/Kconfig
-index e89998c5..8e6de026 100644
+index f7bd1453..20b24eef 100644
 --- a/src/mainboard/lenovo/sklkbl_thinkpad/Kconfig
 +++ b/src/mainboard/lenovo/sklkbl_thinkpad/Kconfig
 @@ -34,6 +34,7 @@ config BOARD_LENOVO_T480
@@ -60,5 +60,5 @@ index e89998c5..8e6de026 100644
  	select DRIVERS_INTEL_DTBT
 +	select H8_ACPI_RADIO_SAVE_STUBS
  	select H8_BLUETOOTH_KEEP_STATE
- 	select H8_EXTENDED_HOTKEYS
  	select H8_FAN_STEPPED
+ 	select H8_WWAN_KEEP_STATE

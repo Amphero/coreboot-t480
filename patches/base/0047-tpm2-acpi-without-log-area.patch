@@ -1,11 +1,11 @@
 diff --git a/src/acpi/acpi.c b/src/acpi/acpi.c
-index 0288fb2..e5e549f 100644
+index e6af6384..1f05da5c 100644
 --- a/src/acpi/acpi.c
 +++ b/src/acpi/acpi.c
-@@ -272,15 +272,21 @@ static void acpi_create_tpm2(acpi_header_t *header, void *unused)
+@@ -284,15 +284,21 @@ static void acpi_create_tpm2(acpi_header_t *header, void *unused)
+ 		if (!crb_tpm_is_active())
  			return;
  
- 	acpi_tpm2_t *tpm2 = (acpi_tpm2_t *)header;
 -	u32 tpm2_log_len;
 +	u32 tpm2_log_len = 0;
 +	void *lasa = NULL;
@@ -29,7 +29,7 @@ index 0288fb2..e5e549f 100644
  	if (CONFIG(AMD_CRB_FTPM) && crb_tpm_is_active()) {
  		control_area = crb_tpm_base_address() + 0x40;
 diff --git a/src/security/tpm/Kconfig b/src/security/tpm/Kconfig
-index a53163d..58b0402 100644
+index 4a3ea905..ee777ec7 100644
 --- a/src/security/tpm/Kconfig
 +++ b/src/security/tpm/Kconfig
 @@ -170,6 +170,16 @@ config PCR_RUNTIME_DATA
