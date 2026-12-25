@@ -140,13 +140,23 @@ Three properties are load-bearing; keep them when touching this file:
 
 The `FANx_HFSP`/`FANx_THRESHOLD_*` values come from the selecting board's
 `<variant/thermal.h>` (patch 0012); the `#ifndef` fallbacks in the file
-only keep it compilable on its own.
+only keep it compilable on its own. The board has to include that header
+itself, in `acpi/ec.asl` before the h8 include, or the fallbacks win
+silently - they compile fine and boot fine, they are just somebody else's
+numbers.
 
 ## base/0012-t480-stepped-fan-thresholds.patch
 
 **Files:** `src/mainboard/lenovo/sklkbl_thinkpad/Kconfig`,
 `.../acpi/ec.asl`,
 `.../variants/t480/include/variant/thermal.h` (new)
+
+The `#include <variant/thermal.h>` in `acpi/ec.asl` is what makes the
+header take effect at all. It was missing until 26.12 and nobody noticed,
+because the Quiet row happened to match the fallback in `thermal.asl` byte
+for byte. The stepped trip points and `FAN1_HFSP` did not match: the
+machine ran 85/76/68/58 instead of 80/72/64/54, and used level `0x06` for
+the second step, which measures the same rpm as `0x07`.
 
 Third fan patch: `select H8_FAN_STEPPED` for the **T480 only** (T470s,
 T480s, T580, X280 stay on upstream behaviour. They are untested) and the

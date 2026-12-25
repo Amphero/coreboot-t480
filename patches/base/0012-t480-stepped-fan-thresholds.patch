@@ -11,14 +11,21 @@ index 6895c645..5b5c7545 100644
  	select MEC1653_HAS_DEBUG_UNLOCK
  	select VARIANT_HAS_DGPU
 diff --git a/src/mainboard/lenovo/sklkbl_thinkpad/acpi/ec.asl b/src/mainboard/lenovo/sklkbl_thinkpad/acpi/ec.asl
-index 22be737e..bf8a5536 100644
+index 22be737e..bf3229c6 100644
 --- a/src/mainboard/lenovo/sklkbl_thinkpad/acpi/ec.asl
 +++ b/src/mainboard/lenovo/sklkbl_thinkpad/acpi/ec.asl
-@@ -5,7 +5,13 @@
+@@ -5,7 +5,20 @@
  #define EC_LENOVO_H8_EXTENDED_FN_LAYOUT 1
  #define THINKPAD_EC_GPE 22
  
 -Name(\TCRT, 100)
++/*
++ * Fan steps and trip points for this variant. Without it the #ifndef
++ * fallbacks in h8/acpi/thermal.asl apply, which are not this machine's
++ * measured values.
++ */
++#include <variant/thermal.h>
++
 +/*
 + * 110, not the CPU's 100: at 100 the CPU only throttles (PROCHOT), so the
 + * EC sensor cannot pass it while thermal management works - a trip AT 100
