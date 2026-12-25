@@ -10,13 +10,15 @@
 #     uuid-dev, imagemagick, innoextract, pefile, ...)
 #   * lbmk's Debian list (config/dependencies/debian), needed by `./mk inject`
 #     (me_cleaner, deguard, ifdtool, nvmutil, ME extraction via
-#     innoextract/p7zip/pycryptodome, efitools, ...)
+#     innoextract/7zip/pycryptodome, efitools, ...)
 #
 # The union is what keeps apt-get out of PHASE 2.
 
 # Pinned by digest: the base layer is the one input versions.lock does not
-# cover. debian:bookworm as pulled on 2026-08-01; bump deliberately.
-FROM debian:bookworm@sha256:41a613df4beca480a97c22b1f6837f7502cb95206e2cc2daf1ea3cb28f8755ab
+# cover. debian:trixie as pulled on 2026-12-25; bump deliberately. bookworm's
+# gcc 12 cannot build coreboot 26.12's host tools, which are -std=gnu23 and
+# use C23 empty initializers for variable-length arrays.
+FROM debian:trixie@sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -24,20 +26,21 @@ ENV DEBIAN_FRONTEND=noninteractive
 #     + coreboot/EDK2 extras (ca-certificates gnupg sudo python3-pip xz-utils
 #     vim xxd imagemagick libelf-dev software-properties-common). ---
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    acpica-tools autoconf autogen automake autopoint autotools-dev bc \
-    binutils-arm-none-eabi bison build-essential cmake curl device-tree-compiler \
-    doxygen e2fsprogs efitools flex fonts-unifont gawk gcc-arm-linux-gnueabi \
-    gcc-arm-none-eabi gdb gettext git gnat help2man innoextract libdevmapper-dev \
-    libfdt-dev libfont-freetype-perl libfreetype-dev libftdi-dev libftdi1-dev libfuse-dev \
-    libjaylink-dev libgnutls28-dev libgpiod-dev lz4 liblz4-dev liblzma-dev libncurses5-dev \
-    libncurses-dev libnewlib-arm-none-eabi libopts25 libopts25-dev libpci-dev libpython3-dev \
-    libsdl2-dev libselinux1-dev libssl-dev libtool libusb-1.0-0 libusb-1.0-0-dev \
-    libusb-dev lzma lzma-alone m4 nasm openssl p7zip p7zip-full parted pciutils \
-    perl pkg-config python3 python3-distutils-extra python3-pkg-resources python3-pycryptodome \
-    python3-pyelftools python3-setuptools python-is-python3 sharutils swig unar \
-    unifont unifont-bin unzip uuid-dev wget xfonts-unifont zlib1g-dev ccache gcab \
-    g++-mipsel-linux-gnu make genisoimage mtools libx86-1 libx86-dev libstdc++-arm-none-eabi-newlib autoconf-archive \
-    ca-certificates gnupg sudo python3-pip xz-utils vim xxd imagemagick libelf-dev software-properties-common \
+    7zip acpica-tools autoconf autoconf-archive autogen automake autopoint \
+    autotools-dev bc bison build-essential ca-certificates ccache cmake curl \
+    device-tree-compiler doxygen e2fsprogs efitools flex fonts-unifont gawk gcab \
+    gcc-arm-none-eabi gcc-multilib gdb genisoimage gettext git g++-multilib gnat \
+    gnupg help2man imagemagick innoextract libc6-dev-i386 libdevmapper-dev \
+    libelf-dev libfdt-dev libfont-freetype-perl libfreetype-dev libftdi1-dev \
+    libftdi-dev libfuse-dev libgnutls28-dev libgpiod-dev libjaylink-dev \
+    liblz4-dev liblzma-dev libncurses5-dev libncurses-dev libopts25 \
+    libopts25-dev libpci-dev libpython3-dev libsdl2-dev libselinux1-dev \
+    libssl-dev libtool libusb-1.0-0 libusb-1.0-0-dev libusb-dev libx86-1 \
+    libx86-dev lz4 lzma lzma-alone m4 make mtools nasm openssl parted pciutils \
+    perl pkg-config python3 python3-distutils-extra python3-pip \
+    python3-pkg-resources python3-pycryptodome python3-pyelftools \
+    python3-setuptools python-is-python3 sharutils sudo swig unar unifont \
+    unifont-bin unzip uuid-dev vim wget xfonts-unifont xxd xz-utils zlib1g-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # EDK2's C blob compressor wants `pefile`; not packaged widely enough, install via pip.
