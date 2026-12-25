@@ -130,18 +130,19 @@ index 5b07bd22..e9a33ca0 100644
  		&igd_dvmt,
  		&igd_aperture,
 diff --git a/src/mainboard/lenovo/sklkbl_thinkpad/ramstage.c b/src/mainboard/lenovo/sklkbl_thinkpad/ramstage.c
-index 2f3198c5..2c16cfeb 100644
+index b26d0bd4..f7c456f6 100644
 --- a/src/mainboard/lenovo/sklkbl_thinkpad/ramstage.c
 +++ b/src/mainboard/lenovo/sklkbl_thinkpad/ramstage.c
-@@ -1,5 +1,7 @@
+@@ -1,6 +1,8 @@
  /* SPDX-License-Identifier: GPL-2.0-only */
  
 +#include <acpi/acpigen.h>
+ #include <build.h>
 +#include <option.h>
+ #include <smbios.h>
+ #include <string.h>
  #include <soc/ramstage.h>
- #include "variant.h"
- 
-@@ -9,10 +11,26 @@ void mainboard_silicon_init_params(FSP_SIL_UPD *params)
+@@ -21,10 +23,26 @@ void mainboard_silicon_init_params(FSP_SIL_UPD *params)
  	variant_config_gpios();
  }
  
@@ -186,7 +187,7 @@ index e0c081cf..48856084 100644
 + * before throttling and the critical trip (\TCRT, 110). Do NOT disable the
 + * trips instead - that removes the safety net.
 + */
-+#define FAN_PROFILE_QUIET	88, 80,  80, 72,  72, 64,  64, 56
++#define FAN_PROFILE_QUIET	88, 80,  84, 76,  79, 71,  74, 66
 +#define FAN_PROFILE_BALANCED	FAN0_THRESHOLD_ON, FAN0_THRESHOLD_OFF, \
 +				FAN1_THRESHOLD_ON, FAN1_THRESHOLD_OFF, \
 +				FAN2_THRESHOLD_ON, FAN2_THRESHOLD_OFF, \
